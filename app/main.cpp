@@ -10,6 +10,8 @@
 #include "TCPCtrlIntfModule.hpp"
 #include "TCPFwUpdateModule.hpp"
 #include "UARTCtrlIntfModule.hpp"
+#include "bootutil/bootutil.h"
+
 
 #define CTRLCOREMODULE_STACK_SIZE           1024
 #define TCPCTRLINTFMODULE_STACK_SIZE        1024
@@ -78,6 +80,11 @@ int main() {
   status = tcp_fw_update_mod.start();
   assert(status);
 
+    int boot_rc = boot_set_confirmed();
+    if (boot_rc != 0) {
+        debug("[main] boot_set_confirmed failed rc: %d\n", boot_rc);
+    }
+
   while(true) {
     SocketAddress addr;
 
@@ -93,6 +100,7 @@ int main() {
     debug("[main] net.get_ip_address rc: %d\n", nsapi_status);
     assert(nsapi_status == NSAPI_ERROR_OK);
     debug("[main] IP: %s\n", addr.get_ip_address());
+    debug("Hi, second remote update here");
 
     do {
         ThisThread::sleep_for(500ms);

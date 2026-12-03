@@ -1,0 +1,63 @@
+{
+    "config": {
+        "secondary-slot-in-flash": {
+            "help": "If enabled, store the secondary slot in the application flash immediately after the primary slot.",
+            "value": false
+        },
+        "secondary-slot-flash-start-addr": {
+            "help": "If secondary-slot-in-flash is enabled, this sets the start address of the secondary slot.",
+            "value": null
+        }
+    },
+
+    "target_overrides": {
+        "*": {
+            "mcuboot.bootloader-build": 0,
+            "platform.stdio-baud-rate": 115200,
+            "platform.default-serial-baud-rate": 115200,
+            "platform.stack-stats-enabled": true,
+            "platform.error-filename-capture-enabled": true,
+            "mbed-trace.enable": 1,
+            "mbed-trace.max-level": "TRACE_LEVEL_DEBUG",
+            "rtos.main-thread-stack-size": 1600,
+            "lwip.socket-max": 6,
+            "lwip.tcp-socket-max": 6
+        },
+
+        "MCU_STM32H743xI": {
+            "target.lse_available": "0",
+            "target.memory_bank_config": {
+                "IROM1": {
+                    "start": 0x08021000,
+                    "size": 0xDF000
+                }
+            },
+            "app.secondary-slot-in-flash": true,
+            "app.secondary-slot-flash-start-addr": "0x08100000",
+            "mcuboot.primary-slot-address": "0x08020000",
+            "mcuboot.max-img-sectors": "7",
+            "mcuboot.slot-size": "0xE0000",
+            "mcuboot.flash-block-size": 32,
+            "mcuboot.scratch-address": "0x081E0000",
+            "mcuboot.scratch-size": "0x20000"
+        },
+
+        "LPC1768": {
+            "target.memory_bank_config": {
+                "IROM1": {
+                    "start": 0x00011000,
+                    "size": 0x2F000
+                }
+            },
+            "mbed-trace.enable": 0,
+            "app.secondary-slot-in-flash": true,
+            "app.secondary-slot-flash-start-addr": "0x00040000",
+            "mcuboot.primary-slot-address": "0x00010000",
+            "mcuboot.slot-size": "0x30000",
+            "mcuboot.max-img-sectors": "6",
+            "mcuboot.flash-block-size": 256,
+            "mcuboot.scratch-address": "0x00070000",
+            "mcuboot.scratch-size": "0x10000"
+        }
+    }
+}

@@ -10,3 +10,9 @@
 [submodule "newboot"]
 	path = newboot
 	url = git@gitlab.cnpem.br:GIE/Projects/newboot.git
+[submodule "mcuboot"]
+	path = mcuboot
+	url =  git@github.com:zhiyong-ft/mcuboot.git
+[submodule "mbed-os-caju"]
+	path = mbed-os-caju
+	url = git@gitlab.cnpem.br:GIE/libraries/mbed-os-caju.git

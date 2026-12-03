@@ -1,34 +1,51 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.19)
+cmake_policy(VERSION 3.19)
 
-set(MBED_APP_JSON_PATH mbed_app.json)
+set(MBED_APP_JSON_PATH mbed_app.json5)
+set(UPLOAD_METHOD NONE CACHE STRING "" FORCE)
+
+if(MBED_TARGET STREQUAL "CAJU")
+    set(CUSTOM_TARGETS_JSON_PATH mbed-os-caju/custom_targets.json)
+    add_subdirectory(mbed-os-caju/TARGET_CAJU)
+endif()
 
 include(mbed-os/tools/cmake/app.cmake)
+
+project(mbed-template-fw
+    VERSION 1.0.0
+    LANGUAGES C CXX ASM)
+
 add_subdirectory(mbed-os)
+
+# Define a chave RSA-2048 antes do mcuboot para que as macros de assinatura a utilizem
+set(MCUBOOT_SIGNING_KEY "${CMAKE_CURRENT_SOURCE_DIR}/bootloader/keys/signing-keys.pem" CACHE FILEPATH "MCUboot signing key")
+
+add_subdirectory(mcuboot/boot/bootutil)
+add_subdirectory(mcuboot/boot/mbed)
+
+set(TARGET_CONTROLLER ${MBED_TARGET})
 
 add_subdirectory(app)
 add_subdirectory(lib)
 
-set(TARGET_CONTROLLER LPC1768)
-add_subdirectory(newboot)
-
-project(mbed-template-fw C CXX ASM)
-
 include_directories(${APP_HDRS} ${LIB_HDRS} ${MODULES_HDRS})
 
-add_executable(${PROJECT_NAME} ${APP_SRCS} ${LIB_SRCS} ${MODULES_SRCS})
-target_link_libraries(${PROJECT_NAME} mbed-os mbed-netsocket)
+add_executable(${PROJECT_NAME}
+  ${APP_SRCS}
+  ${LIB_SRCS}
+  ${MODULES_SRCS}
+  bootloader/secondary_bd.cpp
+)
+
+target_link_libraries(${PROJECT_NAME}
+  mbed-os
+  mbed-netsocket
+  mbed-storage
+  mbed-mcuboot
+)
+
 mbed_set_post_build(${PROJECT_NAME})
+mcuboot_generate_initial_image(${PROJECT_NAME})
+mcuboot_generate_update_image(${PROJECT_NAME})
 
 mbed_finalize_build()
-
-add_custom_target(full_binary
-  WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/
-  DEPENDS ${PROJECT_NAME} newboot
-  # Create a pad file with the total size of bootloader section (0x2000)
-  COMMAND dd if=/dev/zero bs=1 count=8192 | tr \"\\000\" \"\\377\" >
-            newboot_pad.bin
-  # Add padding bytes to the bootloader binary
-  COMMAND dd if=newboot/bootloader/newboot.bin of=newboot_pad.bin conv=notrunc
-  # Concatenate bootloader and app binaries
-  COMMAND cat newboot_pad.bin ${PROJECT_NAME}.bin > ${PROJECT_NAME}_full.bin
-)

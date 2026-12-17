@@ -1,12 +1,12 @@
 [submodule "mbed-os"]
 	path = mbed-os
-	url = git@github.com:cnpem/mbed-os-lnls.git
+	url = https://github.com/cnpem/mbed-os-lnls.git
 [submodule "lib/mbed-libs"]
 	path = lib/mbed-libs
 	url = https://github.com/cnpem/mbed-libs.git
 [submodule "lib/mbed-mods"]
 	path = lib/mbed-mods
-	url = git@github.com:cnpem/mbed-mods.git
+	url = https://github.com/cnpem/mbed-mods.git
 [submodule "newboot"]
 	path = newboot
 	url = https://github.com/cnpem/newboot.git

@@ -1,0 +1,40 @@
+name: build
+
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Update submodules
+        run: |
+          git submodule update --init --recursive
+
+      - name: Install dependencies
+        run: |
+          # Install gcc-arm-none-eabi-9-2020-q2-update
+          wget -P /tmp https://developer.arm.com/-/media/Files/downloads/gnu-rm/9-2020q2/gcc-arm-none-eabi-9-2020-q2-update-x86_64-linux.tar.bz2
+          sudo tar -xjf /tmp/gcc-arm-none-eabi-9-2020-q2-update-x86_64-linux.tar.bz2 -C /opt
+          python3 -m venv .mbed-build
+
+      - name: Build debug profile
+        run: |
+          source .mbed-build/bin/activate
+          export PATH=/opt/gcc-arm-none-eabi-9-2020-q2-update/bin:${PATH}
+          ./scripts/cmake_build.sh Debug
+
+      - name: Build release profile
+        run: |
+          source .mbed-build/bin/activate
+          export PATH=/opt/gcc-arm-none-eabi-9-2020-q2-update/bin:${PATH}
+          ./scripts/cmake_build.sh Release

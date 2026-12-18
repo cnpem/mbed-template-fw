@@ -3,25 +3,24 @@
  * Author: Your Name <your.email@lnls.br>
  */
 
-#include "mbed.h"
 #include "EthernetInterface.h"
+#include "mbed.h"
 
 #include "CtrlCoreModule.hpp"
 #include "TCPCtrlIntfModule.hpp"
 #include "TCPFwUpdateModule.hpp"
 #include "UARTCtrlIntfModule.hpp"
 
-#define CTRLCOREMODULE_STACK_SIZE           1024
-#define TCPCTRLINTFMODULE_STACK_SIZE        1024
+#define CTRLCOREMODULE_STACK_SIZE 1024
+#define TCPCTRLINTFMODULE_STACK_SIZE 1024
 #define TCPFWUPDATEMODULE_THREAD_STACK_SIZE 1024
-#define UARTCTRLINTFMODULE_STACK_SIZE       1024
+#define UARTCTRLINTFMODULE_STACK_SIZE 1024
 
 /* Statically allocated stacks */
-static unsigned char
-  ctrl_core_mod_stack[CTRLCOREMODULE_STACK_SIZE],
-  tcp_ctrl_intf_mod_stack[TCPCTRLINTFMODULE_STACK_SIZE],
-  tcp_fw_update_mod_stack[TCPFWUPDATEMODULE_THREAD_STACK_SIZE],
-  uart_ctrl_intf_mod_stack[UARTCTRLINTFMODULE_STACK_SIZE];
+static unsigned char ctrl_core_mod_stack[CTRLCOREMODULE_STACK_SIZE],
+    tcp_ctrl_intf_mod_stack[TCPCTRLINTFMODULE_STACK_SIZE],
+    tcp_fw_update_mod_stack[TCPFWUPDATEMODULE_THREAD_STACK_SIZE],
+    uart_ctrl_intf_mod_stack[UARTCTRLINTFMODULE_STACK_SIZE];
 
 /* A simple counter example with using all interfaces provided by mbed-mods.
  *
@@ -44,7 +43,8 @@ int main() {
   EthernetInterface net;
   const uint8_t max_cmd_len = 32;
 
-  CtrlCoreModule ctrl_core_mod(max_cmd_len,
+  CtrlCoreModule ctrl_core_mod(
+      max_cmd_len,
       callback(&queue, &rtos::Queue<CtrlIntfModuleMessage, 1>::try_get_for),
       osPriorityNormal, CTRLCOREMODULE_STACK_SIZE, ctrl_core_mod_stack,
       "ctrl_core_mod_task");
@@ -54,9 +54,9 @@ int main() {
       osPriorityNormal, TCPCTRLINTFMODULE_STACK_SIZE, tcp_ctrl_intf_mod_stack,
       "tcp_ctrl_intf_mod_task");
   TCPFwUpdateModule tcp_fw_update_mod(
-      &net, 9000, 50000, '\n', max_cmd_len,
-      osPriorityNormal, TCPFWUPDATEMODULE_THREAD_STACK_SIZE,
-      tcp_fw_update_mod_stack, "tcp_fw_update_mod_task");
+      &net, 9000, 50000, '\n', max_cmd_len, osPriorityNormal,
+      TCPFWUPDATEMODULE_THREAD_STACK_SIZE, tcp_fw_update_mod_stack,
+      "tcp_fw_update_mod_task");
   UARTCtrlIntfModule uart_ctrl_intf_mod(
       USBTX, USBRX, 115200, '\n', max_cmd_len,
       callback(&queue, &rtos::Queue<CtrlIntfModuleMessage, 1>::try_put_for),
@@ -79,14 +79,14 @@ int main() {
   status = tcp_fw_update_mod.start();
   assert(status);
 
-  while(true) {
+  while (true) {
     SocketAddress addr;
 
     do {
-        ThisThread::sleep_for(5s);
-        nsapi_status = net.get_connection_status();
-        debug("[main] net.get_connection_status rc: %d\n", nsapi_status);
-    } while(nsapi_status != NSAPI_STATUS_GLOBAL_UP);
+      ThisThread::sleep_for(5s);
+      nsapi_status = net.get_connection_status();
+      debug("[main] net.get_connection_status rc: %d\n", nsapi_status);
+    } while (nsapi_status != NSAPI_STATUS_GLOBAL_UP);
 
     debug("[main] MAC: %s\n", net.get_mac_address());
 
@@ -96,9 +96,9 @@ int main() {
     debug("[main] IP: %s\n", addr.get_ip_address());
 
     do {
-        ThisThread::sleep_for(500ms);
-        nsapi_status = net.get_connection_status();
-    } while(nsapi_status == NSAPI_STATUS_GLOBAL_UP);
+      ThisThread::sleep_for(500ms);
+      nsapi_status = net.get_connection_status();
+    } while (nsapi_status == NSAPI_STATUS_GLOBAL_UP);
   }
 
   return 0;
